@@ -1,0 +1,139 @@
+﻿.entrance {
+  height: 100dvh;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(340px, 445px) minmax(320px, 460px);
+  align-items: safe center;
+  justify-content: center;
+  gap: clamp(40px, 8vw, 140px);
+  padding: 24px 5%;
+  background:
+    radial-gradient(ellipse at 85% 10%, #daefe8, transparent 55%), #f0f6f4;
+}
+.access {
+  padding: clamp(26px, 3vw, 44px);
+  border-radius: 24px;
+  box-shadow: 0 22px 65px #13433812;
+}
+h1 {
+  margin: 28px 0 5px;
+  font-size: 31px;
+}
+.filters {
+  margin: 22px 0 18px;
+}
+.filters button {
+  flex: 1;
+}
+input {
+  min-height: 45px;
+}
+.secret {
+  position: relative;
+}
+.secret input {
+  padding-right: 48px;
+}
+.secret button {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  border: 0;
+  color: #586c72;
+}
+button.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #086c60;
+  color: white;
+  width: 100%;
+  margin-top: 22px;
+  border: none;
+  height: 46px;
+  font-size: 15px;
+}
+button.primary:hover:not(:disabled) {
+  background: #08564e;
+  color: white;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  color: #086c60;
+}
+h2 {
+  font-size: clamp(46px, 5vw, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+  margin: 16px 0 20px;
+}
+em {
+  font-family: Georgia, serif;
+  color: #087866;
+}
+p {
+  font-size: 18px;
+  color: #496563;
+  margin-bottom: 32px;
+}
+aside div,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #48635f;
+}
+aside div {
+  margin: 20px 0;
+}
+aside div i {
+  font-size: 20px;
+  background: #ffffffba;
+  color: #086c60;
+  padding: 9px 13px;
+  border-radius: 14px;
+}
+b {
+  display: block;
+  font-size: 16px;
+  color: #192f35;
+}
+footer {
+  border-top: 1px solid #c5dad5;
+  padding-top: 20px;
+  margin-top: 32px;
+  font-size: 14px;
+  gap: 9px;
+}
+@media (max-width: 800px) {
+  .entrance {
+    grid-template-columns: minmax(0, 430px);
+    padding: 14px;
+  }
+  aside {
+    display: none;
+  }
+}
+@media (max-height: 710px) {
+  .entrance {
+    padding-block: 10px;
+  }
+  .access {
+    padding-block: 18px;
+  }
+  .filters,
+  h1,
+  button.primary,
+  label,
+  aside div,
+  footer,
+  p {
+    margin-block: 10px;
+  }
+  h2 {
+    font-size: 44px;
+  }
+}

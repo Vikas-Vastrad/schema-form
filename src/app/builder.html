@@ -1,0 +1,236 @@
+<header class="editor-head">
+  <a class="back" routerLink="/" aria-label="Back to home" title="Back to home">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    <span>Back to home</span>
+  </a>
+  @if (original) {
+    <div class="document">
+      <input
+        class="title"
+        aria-label="Form title"
+        [ngModel]="form().title"
+        (ngModelChange)="change({ title: $event })"
+      />
+      <small role="status" [class.text-danger]="status() === 'Save failed'">{{
+        status()
+      }}</small>
+    </div>
+    <div class="editor-actions" role="group" aria-label="Form actions">
+      <button
+        aria-label="Undo"
+        title="Undo"
+        [disabled]="!past.length"
+        (click)="undo(past, future)"
+      >
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </button>
+      <button
+        aria-label="Redo"
+        title="Redo"
+        [disabled]="!future.length"
+        (click)="undo(future, past)"
+      >
+        <i class="bi bi-arrow-clockwise"></i>
+      </button>
+      <button aria-label="Export JSON" title="Export JSON" (click)="export()">
+        <i class="bi bi-download"></i>
+      </button>
+      <button aria-label="Save" title="Save" (click)="save()">
+        <i class="bi bi-floppy"></i>
+      </button>
+      <button
+        class="preview"
+        aria-label="Preview"
+        title="Preview"
+        (click)="open()"
+      >
+        <i class="bi bi-eye"></i> <span>Preview</span>
+      </button>
+      <button mat-flat-button (click)="open(true)">Publish locally</button>
+    </div>
+  }
+  <app-account />
+</header>
+@if (original) {
+  <main class="workspace">
+    <section>
+      <h3>Field library</h3>
+      <small>Click or drag to add</small>
+      <div
+        class="library"
+        cdkDropList
+        [cdkDropListConnectedTo]="[canvas]"
+        cdkDropListSortingDisabled
+      >
+        @for (k of kinds; track k) {
+          <button cdkDrag [cdkDragData]="k" (click)="add(k)">
+            <i class="bi bi-{{ icons[k] }}"></i> {{ k }}
+          </button>
+        }
+      </div>
+    </section>
+    <div>
+      <div class="bar mb-3">
+        <b>Form canvas</b><small>{{ form().fields.length }} fields</small>
+        @if (form().fields.length) {
+          <button
+            class="template-toggle ms-auto"
+            [attr.aria-expanded]="showTemplates"
+            (click)="showTemplates = !showTemplates"
+          >
+            <i aria-hidden="true" class="bi bi-grid"></i> Templates
+          </button>
+        }
+      </div>
+      @if (!form().fields.length || showTemplates) {
+        <section class="starter">
+          <h3>
+            {{
+              form().fields.length
+                ? "Add fields from a template"
+                : "Start with a template"
+            }}
+          </h3>
+          <small>{{
+            form().fields.length
+              ? "New fields will appear below your existing fields."
+              : "Choose a form, then customize its fields."
+          }}</small>
+          <div class="template-grid">
+            @for (t of templates; track t.name) {
+              <button (click)="applyTemplate(t)">
+                <i aria-hidden="true" class="bi bi-{{ t.icon }}"></i
+                >{{ t.name }}
+              </button>
+            }
+          </div>
+          <small
+            >Login and registration are demos. Passwords are excluded from
+            responses.</small
+          >
+        </section>
+      }
+      <div
+        class="canvas"
+        [class.blank]="!form().fields.length"
+        cdkDropList
+        #canvas="cdkDropList"
+        (cdkDropListDropped)="drop($event)"
+      >
+        @for (f of form().fields; track f.id) {
+          <section
+            cdkDrag
+            [class.active]="selected() === f.id"
+            (click)="selected.set(f.id)"
+            class="bar mb-2"
+          >
+            <i cdkDragHandle class="bi bi-grip-vertical"></i>
+            <button class="field" (click)="selected.set(f.id)">
+              {{ f.label }}{{ f.required ? " *" : ""
+              }}<small
+                >{{ f.kind }} {{ f.source ? " · Conditional" : "" }}</small
+              >
+            </button>
+            <button
+              aria-label="Duplicate field"
+              (click)="$event.stopPropagation(); copy(f)"
+            >
+              <i class="bi bi-copy"></i>
+            </button>
+            <button
+              aria-label="Delete field"
+              (click)="$event.stopPropagation(); remove(f)"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </section>
+        } @empty {
+          <div class="empty">
+            <i class="bi bi-plus-square-dotted"></i>
+            <h3>Or build from scratch</h3>
+            Drop fields here or click a field in the library.
+          </div>
+        }
+      </div>
+    </div>
+    <section>
+      <h3><i class="bi bi-sliders"></i> Properties</h3>
+      @if (active(); as f) {
+        <label
+          >Label<input
+            [ngModel]="f.label"
+            (ngModelChange)="patch(f, { label: $event })"
+        /></label>
+        <label
+          >Help text<input
+            [ngModel]="f.hint"
+            (ngModelChange)="patch(f, { hint: $event })"
+        /></label>
+        <label
+          ><input
+            type="checkbox"
+            [ngModel]="f.required"
+            (ngModelChange)="patch(f, { required: $event })"
+          />
+          Required</label
+        >
+        @if (["select", "radio", "multiselect"].includes(f.kind)) {
+          <label
+            >Options, comma separated<textarea
+              [ngModel]="f.choices"
+              (ngModelChange)="patch(f, { choices: $event })"
+            ></textarea>
+          </label>
+        }
+        @if (
+          f.kind === "number" || f.kind === "text" || f.kind === "textarea"
+        ) {
+          <label
+            >Minimum {{ f.kind === "number" ? "value" : "length"
+            }}<input
+              type="number"
+              [ngModel]="f.min"
+              (ngModelChange)="patch(f, { min: $event })"
+          /></label>
+          <label
+            >Maximum {{ f.kind === "number" ? "value" : "length"
+            }}<input
+              type="number"
+              [ngModel]="f.max"
+              (ngModelChange)="patch(f, { max: $event })"
+          /></label>
+        }
+        <hr />
+        <label
+          >Show when<select
+            [ngModel]="f.source"
+            (ngModelChange)="patch(f, { source: $event, match: '' })"
+          >
+            <option value="">Always</option>
+            @for (p of parents(f); track p.id) {
+              <option [value]="p.id">{{ p.label }}</option>
+            }
+          </select></label
+        >
+        @if (f.source) {
+          <label
+            >Answer equals<select
+              [ngModel]="f.match"
+              (ngModelChange)="patch(f, { match: $event })"
+            >
+              <option value="">Choose answer</option>
+              @for (m of matches(f); track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+            </select></label
+          >
+        }
+        <small>Conditions use earlier dropdowns or radio buttons.</small>
+      } @else {
+        <small>Select a field to edit it.</small>
+      }
+    </section>
+  </main>
+} @else {
+  <p>Form unavailable in this browser.</p>
+}

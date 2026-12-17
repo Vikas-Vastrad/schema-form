@@ -1,0 +1,121 @@
+<header>
+  <a routerLink="/">← My forms</a>
+  @if (s && preview) {
+    <a class="ms-auto" [routerLink]="['/builder', s.id]">Edit form</a
+    ><button (click)="mobile = !mobile">
+      {{ mobile ? "Desktop" : "Mobile" }} preview
+    </button>
+  }
+<app-account/></header>
+<section class="sheet" [style.max-width.px]="mobile ? 375 : 680">
+  @if (s && (s.published || preview)) {
+    <small>{{
+      preview
+        ? "Preview · Answers will not be saved"
+        : "Local form · Use
+    sample data only"
+    }}</small>
+    <h1>{{ s.title }}</h1>
+    @if (done) {
+      <h3 role="status">
+        <i class="bi bi-check-circle-fill"></i>
+        {{ preview ? "Preview passed" : "Response saved" }}
+      </h3>
+    } @else {
+      <form [formGroup]="group" (ngSubmit)="submit()">
+        @for (f of s.fields; track f.id) {
+          @if (group.controls[f.id].enabled) {
+            <div class="mt-4">
+              <label [for]="f.id"
+                >{{ f.label }}{{ f.required ? " *" : "" }}</label
+              ><small>{{ f.hint }}</small>
+              @switch (f.kind) {
+                @case ("textarea") {
+                  <textarea [id]="f.id" [formControlName]="f.id"></textarea>
+                }
+                @case ("select") {
+                  <select [id]="f.id" [formControlName]="f.id">
+                    <option [ngValue]="null">Choose…</option>
+                    @for (o of options(f); track o) {
+                      <option [value]="o">{{ o }}</option>
+                    }
+                  </select>
+                }
+                @case ("multiselect") {
+                  <select multiple [id]="f.id" [formControlName]="f.id">
+                    @for (o of options(f); track o) {
+                      <option [value]="o">{{ o }}</option>
+                    }
+                  </select>
+                }
+                @case ("radio") {
+                  @for (o of options(f); track o) {
+                    <label
+                      ><input
+                        type="radio"
+                        [formControlName]="f.id"
+                        [value]="o"
+                      />
+                      {{ o }}</label
+                    >
+                  }
+                }
+                @case ("toggle") {
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    [id]="f.id"
+                    [formControlName]="f.id"
+                  />
+                }
+                @case ("checkbox") {
+                  <input type="checkbox" [id]="f.id" [formControlName]="f.id" />
+                }
+                @case ("file") {
+                  <input
+                    type="file"
+                    [id]="f.id"
+                    #pick
+                    (change)="file(f, pick)"
+                  /><small>Only the filename is saved.</small>
+                }
+                @case ("number") {
+                  <input type="number" [id]="f.id" [formControlName]="f.id" />
+                }
+                @default {
+                  <input [type]="f.kind" [id]="f.id" [formControlName]="f.id" />
+                  @if (f.kind === "password") {
+                    <small
+                      >Demo only. Passwords are excluded from responses.</small
+                    >
+                  }
+                }
+              }
+              @if (
+                group.controls[f.id].touched && group.controls[f.id].invalid
+              ) {
+                <small class="text-danger"
+                  >{{
+                    group.controls[f.id].hasError("required")
+                      ? "Required"
+                      : f.kind === "email"
+                        ? "Enter a valid email"
+                        : "Check the allowed range or length"
+                  }}
+                </small>
+              }
+              @if (f.min !== null || f.max !== null) {
+                <small>Min {{ f.min ?? "—" }} · Max {{ f.max ?? "—" }}</small>
+              }
+            </div>
+          }
+        }
+        <button mat-flat-button type="submit" class="mt-4">
+          {{ preview ? "Test form" : "Submit" }}
+        </button>
+      </form>
+    }
+  } @else {
+    This form is unavailable or unpublished in this browser.
+  }
+</section>

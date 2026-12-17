@@ -1,0 +1,142 @@
+﻿<header>
+  <div class="bar mast">
+    <strong><i class="bi bi-layers-fill"></i>FormForge</strong>
+    <app-account/>
+  </div>
+</header>
+<main class="wrap">
+  <div class="bar intro">
+    <div>
+      <h1>My forms</h1>
+      <small>Create forms and manage responses in this browser.</small>
+    </div>
+    <div class="bar actions">
+      <button (click)="file.click()">
+        <i class="bi bi-upload"></i> Import JSON
+      </button>
+      <input hidden type="file" accept=".json" #file (change)="upload(file)" />
+      <button mat-flat-button (click)="create()">+ Create form</button>
+    </div>
+  </div>
+  <div class="stats">
+    @for (
+      stat of [
+        [
+          "Total
+    forms",
+          db.forms().length,
+          "files",
+        ],
+        ["Published", published(), "check2-circle"],
+        ["Drafts", db.forms().length - published(), "pencil-square"],
+        ["Responses", db.entries().length, "inbox"],
+      ];
+      track $index
+    ) {
+      <section>
+        <i class="tile bi bi-{{ stat[2] }}"></i>
+        <div>
+          <small>{{ stat[0] }}</small>
+          <h2>{{ stat[1] }}</h2>
+        </div>
+      </section>
+    }
+  </div>
+  <section class="collection">
+    <div class="bar toolbar">
+      <div class="filters" role="group" aria-label="Filter forms">
+        @for (tab of ["All forms", "Published", "Drafts"]; track tab) {
+          <button [attr.aria-pressed]="filter === tab" (click)="filter = tab">
+            {{ tab }}
+          </button>
+        }
+      </div>
+      <div class="search">
+        <i class="bi bi-search"></i
+        ><input
+          type="search"
+          aria-label="Search forms"
+          placeholder="Search forms"
+          [(ngModel)]="query"
+        />
+      </div>
+    </div>
+    @for (s of visibleForms(); track s.id) {
+      <article>
+        <div class="bar listing">
+          <i class="tile bi bi-file-earmark-text"></i>
+          <div class="identity">
+            <a [routerLink]="['/builder', s.id]">{{ s.title || "Untitled" }}</a>
+            <small
+              >{{ s.fields.length }}
+              {{ s.fields.length === 1 ? "field" : "fields" }}</small
+            >
+          </div>
+          <span class="state" [class.live]="s.published">{{
+            s.published ? "Published" : "Draft"
+          }}</span>
+          <button
+            class="responses"
+            [attr.aria-expanded]="selected === s.id"
+            (click)="selected = selected === s.id ? '' : s.id"
+          >
+            {{ entries(s).length }}
+            {{ entries(s).length === 1 ? "response" : "responses" }}
+            <i
+              class="bi"
+              [class.bi-chevron-up]="selected === s.id"
+              [class.bi-chevron-down]="selected !== s.id"
+            ></i>
+          </button>
+          <div class="bar controls">
+            @if (s.published) {
+              <a [routerLink]="['/form', s.id]">Fill form</a>
+            }
+            <a [routerLink]="['/builder', s.id]"
+              ><i class="bi bi-pencil"></i> Edit</a
+            >
+            <button
+              aria-label="Duplicate"
+              title="Duplicate"
+              (click)="create(s)"
+            >
+              <i class="bi bi-copy"></i>
+            </button>
+            <button aria-label="Delete" title="Delete" (click)="remove(s)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+        @if (selected === s.id) {
+          <div class="answers">
+            @if (entries(s).length) {
+              <button (click)="export(s)">Download responses</button>
+            }
+            @for (e of entries(s); track $index) {
+              <hr />
+              <small>{{ e.date }}</small>
+              @for (a of e.answers; track $index) {
+                <p>
+                  <b>{{ a.label }}</b> &mdash; {{ a.value }}
+                </p>
+              }
+            } @empty {
+              No responses yet.
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="empty">
+        @if (db.forms().length) {
+          <h3>No matching forms</h3>
+          <button (click)="query = ''; filter = 'All forms'">
+            Clear filters
+          </button>
+        } @else {
+          Create your first form to get started.
+        }
+      </div>
+    }
+  </section>
+</main>
